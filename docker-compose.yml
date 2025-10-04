@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    container_name: studyroom
+    environment:
+      POSTGRES_USER: studyroom
+      POSTGRES_PASSWORD: studyroom
+      POSTGRES_DB: studyroom
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U studyroom"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: studyroom-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/studyroom
+      SPRING_DATASOURCE_USERNAME: studyroom
+      SPRING_DATASOURCE_PASSWORD: studyroom
+    ports:
+      - "8080:8080"
